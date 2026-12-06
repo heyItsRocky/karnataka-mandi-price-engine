@@ -18,11 +18,13 @@ public final class ConsoleMenu {
     private final PriceService service;
     private final Scanner input;
     private final int minWeeks;
+    private final MarketInsightService insightService;
 
     public ConsoleMenu(PriceService service, int minWeeks) {
         this.service = service;
         this.minWeeks = minWeeks;
         this.input = new Scanner(System.in);
+        this.insightService = new MarketInsightService(service, LocalDate.now(), minWeeks);
     }
 
     public void run() {
@@ -117,6 +119,7 @@ public final class ConsoleMenu {
         printHistory(key);
         printCoverage(key);
         printForecast(key);
+        printInsight(key);
     }
 
     private String dataLabel = "data/prepared";
@@ -196,18 +199,20 @@ public final class ConsoleMenu {
             System.out.println("  2) Historical prices");
             System.out.println("  3) Source coverage / date gap or overlap");
             System.out.println("  4) Forecast and validation metrics");
-            System.out.println("  5) Choose another crop / market / source");
-            System.out.println("  6) Exit");
-            int choice = askInt("Choose an operation: ", 1, 6);
+            System.out.println("  5) Market insight summary");
+            System.out.println("  6) Choose another crop / market / source");
+            System.out.println("  7) Exit");
+            int choice = askInt("Choose an operation: ", 1, 7);
             switch (choice) {
                 case 1 -> printLatest(key);
                 case 2 -> printHistory(key);
                 case 3 -> printCoverage(key);
                 case 4 -> printForecast(key);
-                case 5 -> {
+                case 5 -> printInsight(key);
+                case 6 -> {
                     return Nav.BACK;
                 }
-                case 6 -> {
+                case 7 -> {
                     return Nav.EXIT;
                 }
                 default -> {
@@ -409,6 +414,147 @@ public final class ConsoleMenu {
                 new boolean[]{false, true, false, true, true, true, false}, metrics);
         ConsolePrinter.note("MAE and RMSE are in " + key.unit() + ". MAPE can be unstable for prices near zero.");
         ConsolePrinter.note("Metrics cover this series only. No score is pooled across crops, markets or sources.");
+    }
+
+    /**
+     * Market Insight Summary — four sections over the current series, built entirely from
+     * {@link MarketInsightService} results. No calculation happens here.
+     */
+    private void printInsight(SeriesKey key) {
+        Optional<MarketInsightService.Insight> found = insightService.insight(key);
+        ConsolePrinter.heading("MARKET INSIGHT SUMMARY — " + key.crop() + " @ " + key.market());
+        if (found.isEmpty()) {
+            ConsolePrinter.warning("No records for this series.");
+            return;
+        }
+        MarketInsightService.Insight insight = found.get();
+        PriceRecord latest = insight.latest();
+
+        ConsolePrinter.kv("Source", key.source() + " [" + service.sourceType(key.source()) + "]");
+        ConsolePrinter.kv("Variety / grade", key.variety() + " / " + key.grade());
+        ConsolePrinter.kv("Unit", key.unit());
+
+        ConsolePrinter.subheading("Latest observation");
+        ConsolePrinter.kv("Modal price", ConsolePrinter.money(latest.modalPrice()) + " " + latest.unit());
+        ConsolePrinter.kv("Observation date", latest.date().toString());
+        ConsolePrinter.kv("Source and type", latest.source() + " [" + latest.sourceType() + "]");
+        ConsolePrinter.kv("Data age", insight.ageDays() + " calendar day(s) before " + LocalDate.now());
+        if (insight.ageDays() > 30) {
+            ConsolePrinter.warning("This is the latest available observation, not a current market price.");
+            ConsolePrinter.note("It is " + insight.ageDays()
+                    + " days old. The observation date is not the file download date.");
+        }
+
+        ConsolePrinter.subheading("Weekly price movement");
+        Optional<MarketInsightService.WeekMovement> movement = insight.movement();
+        if (movement.isEmpty()) {
+            ConsolePrinter.warning("No consecutive complete ISO weeks are available for comparison.");
+            ConsolePrinter.kv("Complete ISO weeks", String.valueOf(insight.completeWeeks()));
+            if (insight.completeWeeks() < 2) {
+                ConsolePrinter.note("Two fully elapsed ISO weeks are required for a week-over-week comparison.");
+            } else {
+                ConsolePrinter.note("The ISO week immediately before the latest complete week has no observations.");
+            }
+            ConsolePrinter.note("Missing weeks are never treated as zero and are never filled in.");
+        } else {
+            MarketInsightService.WeekMovement m = movement.get();
+            ConsolePrinter.kv("Latest complete week", m.latest().monday() + " to " + m.latest().sunday()
+                    + "  (" + m.latest().daysObserved() + "/7 days observed)");
+            ConsolePrinter.kv("Previous complete week", m.previous().monday() + " to " + m.previous().sunday()
+                    + "  (" + m.previous().daysObserved() + "/7 days observed)");
+            ConsolePrinter.kv("Average modal, latest", ConsolePrinter.money(m.latest().meanModal()) + " " + key.unit());
+            ConsolePrinter.kv("Average modal, previous", ConsolePrinter.money(m.previous().meanModal()) + " " + key.unit());
+            ConsolePrinter.kv("Absolute change", signedMoney(m.absoluteChange()) + " " + key.unit());
+            ConsolePrinter.kv("Percentage change", ConsolePrinter.percent(m.percentageChange()));
+            ConsolePrinter.kv("Direction", m.direction().toString());
+            if (Double.isNaN(m.percentageChange())) {
+                ConsolePrinter.note("The previous complete week average is zero, so a percentage change is not defined.");
+            }
+            ConsolePrinter.note("Only fully elapsed weeks are compared; the current week is excluded.");
+        }
+
+        ConsolePrinter.subheading("Recent price range");
+        Optional<MarketInsightService.RecentRange> recent = insight.recentRange();
+        if (recent.isEmpty()) {
+            ConsolePrinter.warning("No complete ISO week is available, so no recent range can be stated.");
+        } else {
+            MarketInsightService.RecentRange range = recent.get();
+            ConsolePrinter.kv("Period", range.periodStart() + " to " + range.periodEnd()
+                    + "  (last " + range.weeksUsed() + " complete ISO week(s))");
+            ConsolePrinter.kv("Highest daily modal", ConsolePrinter.money(range.highest().modalPrice())
+                    + " on " + range.highest().date());
+            ConsolePrinter.kv("Lowest daily modal", ConsolePrinter.money(range.lowest().modalPrice())
+                    + " on " + range.lowest().date());
+            ConsolePrinter.note("Daily observations from complete weeks only; missing days are absent, not filled.");
+        }
+
+        ConsolePrinter.subheading("Forecast summary");
+        MarketInsightService.ForecastSummary forecast = insight.forecast();
+        if (!forecast.available()) {
+            ConsolePrinter.warning("Insufficient history for forecast.");
+            ConsolePrinter.kv("Required", forecast.minWeeks() + " weekly observations");
+            ConsolePrinter.kv("Available", forecast.weeksObserved() + " weekly observations");
+            ConsolePrinter.note("No forecast is invented. Sources are never combined to reach the threshold.");
+        } else {
+            List<String[]> forecastRows = new ArrayList<>();
+            for (ForecastService.Forecast f : forecast.forecasts()) {
+                forecastRows.add(new String[]{f.methodLabel(),
+                        f.targetMonday() + " to " + f.targetSunday(),
+                        ConsolePrinter.money(f.value()),
+                        key.unit()});
+            }
+            ConsolePrinter.table(new String[]{"Method", "Target week (Mon-Sun)", "Estimated modal price", "Unit"},
+                    new boolean[]{false, false, true, false}, forecastRows);
+
+            ForecastService.Forecast naive = forecast.forecasts().get(0);
+            ConsolePrinter.kv("Target week starts", naive.targetMonday().toString());
+            ConsolePrinter.kv("Target week ends", naive.targetSunday().toString());
+            if (forecast.historicalProjection()) {
+                ConsolePrinter.warning("Historical projection based on older observations — not a current market outlook.");
+                ConsolePrinter.note("The target week ended "
+                        + ChronoUnit.DAYS.between(naive.targetSunday(), LocalDate.now())
+                        + " day(s) before the program run date.");
+            } else if (!naive.targetMonday().isAfter(LocalDate.now())) {
+                ConsolePrinter.note("The target week contains the program run date; this is a current-week projection.");
+            } else {
+                ConsolePrinter.note("The target week starts after the program run date.");
+            }
+        }
+
+        ConsolePrinter.subheading("Validation summary");
+        if (insight.metrics().isEmpty()) {
+            ConsolePrinter.warning("Not enough validation data for this series.");
+            ConsolePrinter.note("No metric is borrowed from another series.");
+        } else {
+            List<String[]> metricRows = new ArrayList<>();
+            for (MetricsCalculator.Metrics result : insight.metrics()) {
+                String verdict;
+                if (result.baseline()) {
+                    verdict = "baseline";
+                } else if (result.beatsNaive()) {
+                    verdict = "beats naive by " + ConsolePrinter.money(result.naiveMae() - result.mae());
+                } else {
+                    verdict = "does not beat naive";
+                }
+                metricRows.add(new String[]{
+                        result.methodLabel(),
+                        String.valueOf(result.testCount()),
+                        result.testStart() + " to " + result.testEnd(),
+                        ConsolePrinter.money(result.mae()),
+                        ConsolePrinter.money(result.rmse()),
+                        ConsolePrinter.percent(result.mape()),
+                        verdict});
+            }
+            ConsolePrinter.table(new String[]{"Method", "Test pts", "Test week range", "MAE", "RMSE", "MAPE", "vs naive"},
+                    new boolean[]{false, true, false, true, true, true, false}, metricRows);
+            ConsolePrinter.note("MAE and RMSE are in " + key.unit() + ". Metrics cover this series only.");
+            ConsolePrinter.note("No score is pooled across crops, markets or sources.");
+        }
+    }
+
+    /** Prefixes a positive change with "+" so the direction is readable at a glance. */
+    private static String signedMoney(double value) {
+        return (value > 0 ? "+" : "") + ConsolePrinter.money(value);
     }
 
     private static String match(List<String> options, String wanted, String kind) {
