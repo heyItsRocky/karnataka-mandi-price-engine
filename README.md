@@ -120,6 +120,12 @@ A rejected row is reported with its file and line number, never repaired:
    adjacent verdict against comparable series from other sources.
 6. **Forecast and validation** — the next ISO week after the last observed week, with
    exact Monday–Sunday dates, three methods, and per-series MAE / RMSE / MAPE.
+7. **Market insight summary** — one screen for the selected series: the latest observation
+   with its age, the average modal price of the latest complete ISO week against the
+   preceding complete week (absolute and percentage change, direction), the highest and
+   lowest daily modal price of the recent period with their dates, and a summary of the
+   forecast and validation results. Missing or non-consecutive weeks are reported as "not
+   available" — never filled or treated as zero.
 
 ### Series identity
 
@@ -189,7 +195,18 @@ src/cropprice/
 ├── WeekPoint.java          ISO-week aggregation
 ├── ForecastService.java    naive, moving average, regression
 ├── MetricsCalculator.java  chronological walk-forward validation
+├── MarketInsightService.java  insight calculations (latest, weeks, range, summaries)
 └── Method.java             forecast method labels
+
+tests/
+├── MarketInsightTest.java  framework-free tests for the insight calculations
+└── run_tests.sh            compiles the app and tests, runs all scenarios
+```
+
+Run the tests with:
+
+```bash
+./tests/run_tests.sh
 ```
 
 ## Troubleshooting
