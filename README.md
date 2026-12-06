@@ -114,8 +114,8 @@ A rejected row is reported with its file and line number, never repaired:
    series exists).
 3. **Latest available record** — modal, min and max price, unit, observation date, source,
    source type, and the record's age in calendar days. It is never called "today's price".
-4. **Historical prices** — chronological table for that one source series. Missing dates
-   stay missing.
+4. **Historical prices** — chronological table for that one source series, 20 rows per page
+   with `n` / `p` / `q` navigation in interactive mode. Missing dates stay missing.
 5. **Source coverage** — first and last actual observation dates, then the gap, overlap or
    adjacent verdict against comparable series from other sources.
 6. **Forecast and validation** — the next ISO week after the last observed week, with
@@ -126,6 +126,10 @@ A rejected row is reported with its file and line number, never repaired:
    lowest daily modal price of the recent period with their dates, and a summary of the
    forecast and validation results. Missing or non-consecutive weeks are reported as "not
    available" — never filled or treated as zero.
+8. **Weekly summary — browse week by week** — a table of every observed ISO week (average
+   modal price, days observed, min, max); type a week number to drill into its seven daily
+   rows. Days with no observation are shown as `—`. Weeks with no observations are absent
+   from the table, not zero-filled.
 
 ### Series identity
 

@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Scanner;
 
@@ -67,6 +68,7 @@ public final class ConsoleMenu {
 
     /** Non-interactive run used to capture demonstration evidence. */
     public void runDemo() {
+        demoMode = true;
         List<String> sources = service.sources();
         if (sources.isEmpty()) {
             System.out.println("No usable price records were loaded.");
@@ -125,6 +127,7 @@ public final class ConsoleMenu {
     private String dataLabel = "data/prepared";
     private String demoCrop;
     private String demoMarket;
+    private boolean demoMode;
 
     public ConsoleMenu withDataLabel(String label) {
         this.dataLabel = label;
@@ -196,23 +199,25 @@ public final class ConsoleMenu {
             ConsolePrinter.kv("Unit", key.unit());
             System.out.println();
             System.out.println("  1) Latest available record");
-            System.out.println("  2) Historical prices");
+            System.out.println("  2) Historical prices (paged)");
             System.out.println("  3) Source coverage / date gap or overlap");
             System.out.println("  4) Forecast and validation metrics");
             System.out.println("  5) Market insight summary");
-            System.out.println("  6) Choose another crop / market / source");
-            System.out.println("  7) Exit");
-            int choice = askInt("Choose an operation: ", 1, 7);
+            System.out.println("  6) Weekly summary — browse week by week");
+            System.out.println("  7) Choose another crop / market / source");
+            System.out.println("  8) Exit");
+            int choice = askInt("Choose an operation: ", 1, 8);
             switch (choice) {
                 case 1 -> printLatest(key);
                 case 2 -> printHistory(key);
                 case 3 -> printCoverage(key);
                 case 4 -> printForecast(key);
                 case 5 -> printInsight(key);
-                case 6 -> {
+                case 6 -> printWeeklyBrowse(key);
+                case 7 -> {
                     return Nav.BACK;
                 }
-                case 7 -> {
+                case 8 -> {
                     return Nav.EXIT;
                 }
                 default -> {
@@ -262,8 +267,55 @@ public final class ConsoleMenu {
         ConsolePrinter.kv("Unit", key.unit());
         ConsolePrinter.kv("Observations", String.valueOf(history.size()));
 
-        List<String[]> rows = new ArrayList<>(history.size());
-        for (PriceRecord record : history) {
+        if (demoMode) {
+            ConsolePrinter.table(new String[]{"Date", "Day", "Min", "Max", "Modal"},
+                    new boolean[]{false, false, true, true, true}, historyRows(history));
+            ConsolePrinter.note("Chronological, this source series only. Dates without observations are absent, not filled.");
+        } else {
+            ConsolePrinter.note("Chronological, this source series only. Dates without observations are absent, not filled.");
+            historyPager(history);
+        }
+    }
+
+    /** One page of 20 daily rows at a time; n = next, p = previous, q = back. */
+    private void historyPager(List<PriceRecord> history) {
+        final int pageSize = 20;
+        int pages = (history.size() + pageSize - 1) / pageSize;
+        int page = 0;
+        while (true) {
+            int from = page * pageSize;
+            int to = Math.min(history.size(), from + pageSize);
+            ConsolePrinter.subheading("Page " + (page + 1) + " of " + pages
+                    + "  (rows " + (from + 1) + "–" + to + " of " + history.size() + ")");
+            ConsolePrinter.table(new String[]{"Date", "Day", "Min", "Max", "Modal"},
+                    new boolean[]{false, false, true, true, true},
+                    historyRows(history.subList(from, to)));
+
+            StringBuilder prompt = new StringBuilder("  ");
+            if (page > 0) {
+                prompt.append("p) previous   ");
+            }
+            if (page < pages - 1) {
+                prompt.append("n) next   ");
+            }
+            prompt.append("q) back to operations: ");
+            System.out.print(prompt);
+            String line = readLine().toLowerCase(Locale.ROOT);
+            if (line.startsWith("n") && page < pages - 1) {
+                page++;
+            } else if (line.startsWith("p") && page > 0) {
+                page--;
+            } else if (line.startsWith("q") || line.isEmpty()) {
+                return;
+            } else {
+                System.out.println("  Enter n, p or q.");
+            }
+        }
+    }
+
+    private static List<String[]> historyRows(List<PriceRecord> records) {
+        List<String[]> rows = new ArrayList<>(records.size());
+        for (PriceRecord record : records) {
             rows.add(new String[]{
                     record.date().toString(),
                     record.date().getDayOfWeek().toString().substring(0, 3),
@@ -271,9 +323,94 @@ public final class ConsoleMenu {
                     ConsolePrinter.money(record.maxPrice()),
                     ConsolePrinter.money(record.modalPrice())});
         }
+        return rows;
+    }
+
+    /** Weekly aggregation table; typing a week number drills into its seven daily rows. */
+    private void printWeeklyBrowse(SeriesKey key) {
+        List<PriceRecord> history = service.history(key);
+        ConsolePrinter.heading("WEEKLY SUMMARY — " + key.crop() + " @ " + key.market());
+        if (history.isEmpty()) {
+            ConsolePrinter.warning("No records for this series.");
+            return;
+        }
+        List<WeekPoint> weeks = WeekPoint.aggregate(history);
+        ConsolePrinter.kv("Source", key.source() + " [" + service.sourceType(key.source()) + "]");
+        ConsolePrinter.kv("Variety / grade", key.variety() + " / " + key.grade());
+        ConsolePrinter.kv("Unit", key.unit());
+        ConsolePrinter.kv("Weeks with observations", String.valueOf(weeks.size()));
+
+        List<String[]> rows = new ArrayList<>(weeks.size());
+        for (int i = 0; i < weeks.size(); i++) {
+            WeekPoint week = weeks.get(i);
+            rows.add(new String[]{
+                    String.valueOf(i + 1),
+                    week.monday() + " to " + week.sunday(),
+                    ConsolePrinter.money(week.meanModal()),
+                    week.daysObserved() + "/7",
+                    ConsolePrinter.money(week.minModal()),
+                    ConsolePrinter.money(week.maxModal())});
+        }
+        ConsolePrinter.table(new String[]{"#", "Week (Mon–Sun)", "Avg modal", "Days", "Min", "Max"},
+                new boolean[]{true, false, true, true, true, true}, rows);
+        ConsolePrinter.note("Weeks without observations are absent; nothing is filled or treated as zero.");
+
+        while (true) {
+            System.out.print("  Week number for daily rows, or q to go back: ");
+            String line = readLine();
+            if (line.isEmpty() || line.equalsIgnoreCase("q")) {
+                return;
+            }
+            try {
+                int number = Integer.parseInt(line);
+                if (number >= 1 && number <= weeks.size()) {
+                    printWeekDetail(key, history, weeks.get(number - 1), number);
+                } else {
+                    System.out.println("  Please enter a number between 1 and " + weeks.size() + ".");
+                }
+            } catch (NumberFormatException e) {
+                System.out.println("  That is not a week number.");
+            }
+        }
+    }
+
+    /** Daily rows of one selected week; absent days are shown as — and never filled. */
+    private void printWeekDetail(SeriesKey key, List<PriceRecord> history, WeekPoint week, int number) {
+        ConsolePrinter.subheading("Week " + number + ": " + week.monday() + " to " + week.sunday());
+        ConsolePrinter.kv("Average modal", ConsolePrinter.money(week.meanModal()) + " " + key.unit());
+        ConsolePrinter.kv("Days observed", week.daysObserved() + "/7");
+
+        List<String[]> rows = new ArrayList<>(7);
+        for (int i = 0; i < 7; i++) {
+            LocalDate day = week.monday().plusDays(i);
+            PriceRecord match = null;
+            for (PriceRecord record : history) {
+                if (record.date().equals(day)) {
+                    match = record;
+                    break;
+                }
+            }
+            String dayLabel = day.getDayOfWeek().toString().substring(0, 3);
+            if (match == null) {
+                rows.add(new String[]{day.toString(), dayLabel, "—", "—", "—"});
+            } else {
+                rows.add(new String[]{day.toString(), dayLabel,
+                        ConsolePrinter.money(match.minPrice()),
+                        ConsolePrinter.money(match.maxPrice()),
+                        ConsolePrinter.money(match.modalPrice())});
+            }
+        }
         ConsolePrinter.table(new String[]{"Date", "Day", "Min", "Max", "Modal"},
                 new boolean[]{false, false, true, true, true}, rows);
-        ConsolePrinter.note("Chronological, this source series only. Dates without observations are absent, not filled.");
+        ConsolePrinter.note("Absent days are shown as —; they are not filled or treated as zero.");
+    }
+
+    /** Reads one trimmed line; end of input behaves like "q" so scripts can never hang. */
+    private String readLine() {
+        if (!input.hasNextLine()) {
+            return "q";
+        }
+        return input.nextLine().trim();
     }
 
     private void printCoverage(SeriesKey key) {
