@@ -1,0 +1,9 @@
+source,source_type,crop,market,district,state,variety,grade,date,min_price,max_price,modal_price,unit
+Agmarknet (SYNTHETIC),OFFICIAL_DOWNLOADED,,Azadpur,North West Delhi,Delhi,Hybrid,Grade A,01/09/2026,1000,1200,1100,Rs/quintal
+Agmarknet (SYNTHETIC),OFFICIAL_DOWNLOADED,Tomato,Azadpur,North West Delhi,Delhi,Hybrid,Grade A,31/02/2026,1000,1200,1100,Rs/quintal
+Agmarknet (SYNTHETIC),OFFICIAL_DOWNLOADED,Tomato,Azadpur,North West Delhi,Delhi,Hybrid,Grade A,01/09/2099,1000,1200,1100,Rs/quintal
+Agmarknet (SYNTHETIC),OFFICIAL_DOWNLOADED,Tomato,Azadpur,North West Delhi,Delhi,Hybrid,Grade A,01/09/2026,abc,1200,1100,Rs/quintal
+Agmarknet (SYNTHETIC),OFFICIAL_DOWNLOADED,Tomato,Azadpur,North West Delhi,Delhi,Hybrid,Grade A,01/09/2026,-100,1200,1100,Rs/quintal
+Agmarknet (SYNTHETIC),OFFICIAL_DOWNLOADED,Tomato,Azadpur,North West Delhi,Delhi,Hybrid,Grade A,01/09/2026,1300,1200,1250,Rs/quintal
+Agmarknet (SYNTHETIC),OFFICIAL_DOWNLOADED,Tomato,Azadpur,North West Delhi,Delhi,Hybrid,Grade A,01/09/2026,1000,1200,1500,Rs/quintal
+Agmarknet (SYNTHETIC),OFFICIAL_DOWNLOADED,Tomato,Azadpur,North West Delhi,Delhi,Hybrid,Grade A,01/09/2026,1000,1200,1100,USD/bushel

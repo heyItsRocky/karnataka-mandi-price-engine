@@ -1,0 +1,22 @@
+# Build output
+out/
+tests/build/
+*.class
+
+# Local datasets — rebuild with agmarknet/puller.py (see agmarknet/README.md).
+# The databases are 69 MB each and stay on the working machine only.
+agmarknet/*.db
+agmarknet/*.db-wal
+agmarknet/*.db-shm
+*.sqlite
+
+# Runtime logs
+agmarknet/run.log
+*.log
+
+# Local reversible backups
+.backup_pre_insight/
+
+# OS / editor noise
+.DS_Store
+*.swp

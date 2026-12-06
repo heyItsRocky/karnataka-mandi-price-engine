@@ -1,0 +1,5 @@
+source,source_type,crop,market,district,state,variety,grade,date,min_price,max_price,modal_price,unit
+CEDA (SYNTHETIC),OFFICIAL_DOWNLOADED,Tomato,Azadpur,North West Delhi,Delhi,Hybrid,Grade A,02/12/2026,2330,2625,2445,Rs/quintal
+CEDA (SYNTHETIC),OFFICIAL_DOWNLOADED,Tomato,Azadpur,North West Delhi,Delhi,Hybrid,Grade A,03/12/2026,2290,2505,2385,Rs/quintal
+CEDA (SYNTHETIC),OFFICIAL_DOWNLOADED,Tomato,Azadpur,North West Delhi,Delhi,Hybrid,Grade A,04/12/2026,2225,2490,2335,Rs/quintal
+CEDA (SYNTHETIC),OFFICIAL_DOWNLOADED,Tomato,Azadpur,North West Delhi,Delhi,Hybrid,Grade A,05/12/2026,2360,2725,2575,Rs/quintal
