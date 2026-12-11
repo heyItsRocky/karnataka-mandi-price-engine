@@ -80,7 +80,12 @@ async function getJson(url) {
 
 function fillSeries(list) {
   const select = document.getElementById('series');
-  select.innerHTML = list.series
+  const ordered = list.series.slice().sort((a, b) => {
+    if (a.id === list.defaultId) return -1;
+    if (b.id === list.defaultId) return 1;
+    return 0;
+  });
+  select.innerHTML = ordered
     .map((s) => `<option value="${s.id}">${esc(s.crop)} · ${esc(s.market)} (${esc(s.source)})</option>`)
     .join('');
   select.value = String(list.defaultId);
@@ -258,6 +263,10 @@ function renderChart(history) {
 
   const daily = history.daily.map((row) => ({ x: epoch(row.date), y: row.modal }));
   const weekly = history.weekly.map((row) => ({ x: epoch(row.monday) + 3 * 86400000, y: row.mean }));
+  const allX = [...daily, ...weekly].map((point) => point.x);
+  const day = 86400000;
+  const minX = Math.min(...allX) - 3 * day;
+  const maxX = Math.max(...allX) + 3 * day;
 
   if (state.chart) {
     state.chart.destroy();
@@ -309,6 +318,8 @@ function renderChart(history) {
       scales: {
         x: {
           type: 'linear',
+          min: minX,
+          max: maxX,
           grid: { color: 'rgba(148,163,184,0.07)' },
           ticks: {
             color: '#94a3b8',
@@ -404,7 +415,9 @@ function dateShort(iso) {
 }
 
 function axisDate(iso) {
-  return parseISO(iso).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
+  const date = parseISO(iso);
+  const month = date.toLocaleDateString('en-IN', { month: 'short' });
+  return `${month} '${String(date.getFullYear()).slice(-2)}`;
 }
 
 function esc(value) {
