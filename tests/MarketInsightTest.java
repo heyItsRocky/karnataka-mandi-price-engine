@@ -35,6 +35,7 @@ public final class MarketInsightTest {
         unchangedSeries();
         missingWeekBetweenLatestWeeks();
         staleLatestObservation();
+        historicalProjectionLabel();
         insufficientHistory();
         emptyDataset();
         zeroPreviousWeekAverage();
@@ -150,7 +151,37 @@ public final class MarketInsightTest {
                 "stale: one week is not enough for a forecast");
     }
 
-    /** 7. Insufficient history for a forecast, while validation still uses real weeks. */
+    /**
+     * 7. The target week label follows the injected run date, not the machine clock.
+     * The last observed week ends 2026-12-06, so the target is 2026-12-07..13.
+     */
+    private static void historicalProjectionLabel() {
+        List<PriceRecord> records = new ArrayList<>();
+        LocalDate monday = LocalDate.parse("2026-05-04");
+        for (int i = 0; i < 31; i++) {
+            week(records, monday.plusWeeks(i).toString(), 100.0 + i);
+        }
+
+        Insight current = service(records, LocalDate.parse("2026-12-07"))
+                .insight(records.get(0).key()).orElseThrow();
+        check(current.forecast().available(), "label: forecast is available with 31 weeks");
+        check(!current.forecast().forecasts().get(0).targetInPast()
+                        && !current.forecast().historicalProjection(),
+                "label: target week containing the run date is current, not historical");
+
+        Insight sunday = service(records, LocalDate.parse("2026-12-13"))
+                .insight(records.get(0).key()).orElseThrow();
+        check(!sunday.forecast().historicalProjection(),
+                "label: target week is still current on its Sunday");
+
+        Insight after = service(records, LocalDate.parse("2026-12-15"))
+                .insight(records.get(0).key()).orElseThrow();
+        check(after.forecast().forecasts().get(0).targetInPast()
+                        && after.forecast().historicalProjection(),
+                "label: 15 December marks 2026-12-07..13 as a historical projection");
+    }
+
+    /** 8. Insufficient history for a forecast, while validation still uses real weeks. */
     private static void insufficientHistory() {
         List<PriceRecord> records = new ArrayList<>();
         week(records, "2026-11-16", 100);
@@ -168,7 +199,7 @@ public final class MarketInsightTest {
                 "insufficient: each method reports its single true test point");
     }
 
-    /** 8. Empty dataset: the insight is empty rather than fabricated. */
+    /** 9. Empty dataset: the insight is empty rather than fabricated. */
     private static void emptyDataset() {
         SeriesKey key = rec("2026-11-16", 100).key();
         Optional<Insight> insight = new MarketInsightService(
@@ -176,7 +207,7 @@ public final class MarketInsightTest {
         check(insight.isEmpty(), "empty: no insight is produced for an empty dataset");
     }
 
-    /** 9. Zero previous-week average: the percentage is undefined, not infinite. */
+    /** 10. Zero previous-week average: the percentage is undefined, not infinite. */
     private static void zeroPreviousWeekAverage() {
         List<PriceRecord> records = new ArrayList<>();
         week(records, "2026-11-23", 0.0);
@@ -203,7 +234,11 @@ public final class MarketInsightTest {
     // ---------------------------------------------------------------- helpers
 
     private static MarketInsightService service(List<PriceRecord> records) {
-        return new MarketInsightService(new PriceService(records), RUN, 30);
+        return service(records, RUN);
+    }
+
+    private static MarketInsightService service(List<PriceRecord> records, LocalDate runDate) {
+        return new MarketInsightService(new PriceService(records), runDate, 30);
     }
 
     /** Seven daily observations (Monday..Sunday) all at {@code modal}. */

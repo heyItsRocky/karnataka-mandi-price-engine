@@ -38,6 +38,14 @@ public final class ForecastService {
     }
 
     public static Forecast forecast(List<WeekPoint> weeks, Method method) {
+        return forecast(weeks, method, LocalDate.now());
+    }
+
+    /**
+     * @param runDate the program run date; injected so callers and tests agree on whether
+     *                the target week is already behind them
+     */
+    public static Forecast forecast(List<WeekPoint> weeks, Method method, LocalDate runDate) {
         int k = method == Method.MOVING_AVERAGE
                 ? chooseK(weeks, MIN_K, Math.min(MAX_K, weeks.size() - 1))
                 : 0;
@@ -47,7 +55,7 @@ public final class ForecastService {
         // The projection is historical only once the whole target week is behind us.
         // A target week that contains the run date is still the current week.
         return new Forecast(label, k, predict(weeks, method, k), monday, sunday,
-                sunday.isBefore(LocalDate.now()));
+                sunday.isBefore(runDate));
     }
 
     /** Predicts the value of the week after the end of {@code history}. */

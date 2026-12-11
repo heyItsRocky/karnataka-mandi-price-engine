@@ -17,7 +17,7 @@ echo "DEMO EXIT=$status"             # must print 0
 
 ./tests/run_tests.sh > /tmp/tests.txt 2>&1
 echo "TEST EXIT=$status"             # must print 0
-tail -1 /tmp/tests.txt               # must print passed=36 failed=0
+tail -1 /tmp/tests.txt               # must print passed=40 failed=0
 
 python3 agmarknet/verify.py > /tmp/verify.txt 2>&1
 echo "VERIFY EXIT=$status"           # must print 0

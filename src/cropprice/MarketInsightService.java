@@ -114,7 +114,7 @@ public final class MarketInsightService {
         List<ForecastService.Forecast> forecasts = new ArrayList<>();
         if (enough) {
             for (Method method : Method.values()) {
-                forecasts.add(ForecastService.forecast(weeks, method));
+                forecasts.add(ForecastService.forecast(weeks, method, runDate));
             }
         }
         ForecastSummary forecast = new ForecastSummary(
