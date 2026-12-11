@@ -7,8 +7,10 @@ const state = {
   currentId: null,
 };
 
-const fmt = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
-const fmt0 = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+// Match the console's comma grouping and avoid surprising a reader who compares
+// the page with the printed report.
+const fmt = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+const fmt0 = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
 
 document.addEventListener('DOMContentLoaded', boot);
 

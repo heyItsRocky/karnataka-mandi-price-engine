@@ -249,13 +249,11 @@ option {
   align-items: start;
 }
 
-.layout.lower {
-  margin-top: 16px;
-}
-
+.main-col,
 .side {
   display: grid;
   gap: 16px;
+  align-content: start;
 }
 
 .card-head {
@@ -293,7 +291,7 @@ option {
 
 .chart-wrap {
   position: relative;
-  height: 390px;
+  height: 470px;
 }
 
 .latest .price {
@@ -528,8 +526,7 @@ footer p {
 }
 
 @media (max-width: 980px) {
-  .layout,
-  .layout.lower {
+  .layout {
     grid-template-columns: 1fr;
   }
 

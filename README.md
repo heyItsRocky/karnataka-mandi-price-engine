@@ -72,6 +72,10 @@ numbers.
 ./serve.sh --mandi-db agmarknet/karnataka.db --port 8080
 ```
 
+A live instance is deployed at
+<https://web-production-cc7b9721.up.railway.app> (Railway free plan; it sleeps
+after a few idle minutes, so the first request can take about a minute).
+
 Open <http://localhost:8080>. The API is read-only:
 
 | Endpoint | Returns |

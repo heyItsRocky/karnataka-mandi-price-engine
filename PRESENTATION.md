@@ -22,9 +22,13 @@ tail -1 /tmp/tests.txt               # must print passed=36 failed=0
 python3 agmarknet/verify.py > /tmp/verify.txt 2>&1
 echo "VERIFY EXIT=$status"           # must print 0
 tail -2 /tmp/verify.txt              # must contain ALL CHECKS PASSED
+
+# optional web check
+curl -fsS https://web-production-cc7b9721.up.railway.app/healthz
+# must print: ok
 ```
 
-If all three pass, stop preparing. Do not change code after this check.
+If all checks pass, stop preparing. Do not change code after this check.
 
 ### If you present on a different laptop
 
@@ -99,6 +103,32 @@ Capture it if asked for evidence:
 
 ---
 
+## 2.5 Live web view — optional, same engine
+
+**URL:** <https://web-production-cc7b9721.up.railway.app>
+
+This is a read-only browser view built from the same `PriceService`,
+`MarketInsightService`, `ForecastService` and `MetricsCalculator` classes as the
+console. It is useful if the projector shows a browser more clearly than a
+terminal, but it is **not** the primary demo.
+
+- Railway's free plan sleeps after 5–10 minutes idle. Open the URL once before
+  you start speaking; the first request after sleep takes about a minute.
+- The page defaults to Alasande Gram / APMC Hubballi. It shows the latest
+  observation, daily and weekly chart, forecast, validation metrics and weekly
+  table.
+- If the URL does not load, do not troubleshoot it on stage. Switch to the
+  console demo or the scripted backup in §2.
+- Local fallback on the presentation laptop:
+
+  ```bash
+  ./serve.sh --mandi-db agmarknet/karnataka.db --port 8080
+  ```
+
+  Then open <http://localhost:8080>. This needs no network.
+
+---
+
 ## 3. Numbers to have on the tip of your tongue
 
 | Question | Answer |
@@ -144,13 +174,20 @@ backup demo and scroll one section at a time.
 Press `7` to go back one level, or `8` to exit and start again. Nothing is modified
 on disk by normal use.
 
+**The live web URL is slow or shows a Railway error**
+
+The free service sleeps when idle. Wait up to a minute and refresh once. If it still
+fails, stop using it and switch to the console; do not debug the deployment on stage.
+The local `./serve.sh` command in §2.5 is the offline fallback.
+
 ---
 
 ## 5. Questions they will ask
 
-**"Why a console app and not a website?"**
-The project was deliberately re-scoped so the demonstration has no server, database
-server, build tool or network dependency. The whole demo runs from `javac` + `java`.
+**"Why is the console the main demo if there is a website?"**
+The console is the reliable path: it needs only a JDK and the local data files, so it
+works with no network and no cold start. The web page is a read-only view built on the
+same Java engine for convenience; it does not duplicate or re-implement any analysis.
 
 **"Is the data real?"**
 Yes. It was pulled from the official Agmarknet 2.0 API on 6 December 2026 and
