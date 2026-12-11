@@ -1,0 +1,15 @@
+# Render fallback — one-click Blueprint deploy.
+#
+# Use this only if Railway is unavailable. The repository is public, so Render
+# can build the same Dockerfile. Free plan: 0.1 CPU, 512 MB, spins down after
+# 15 minutes idle and wakes in about a minute.
+services:
+  - type: web
+    name: karnataka-mandi-price-engine
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: JAVA_TOOL_OPTIONS
+        value: "-Xmx300m -XX:MaxMetaspaceSize=96m"
