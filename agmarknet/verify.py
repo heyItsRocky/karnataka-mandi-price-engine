@@ -111,16 +111,19 @@ print("  top districts:", cur.execute("""
     SELECT district, COUNT(*) FROM prices GROUP BY 1 ORDER BY 2 DESC LIMIT 5""").fetchall())
 
 # spot-check: a date's stored rows vs fetch_log. The report occasionally contains
-# two rows with the same primary key; INSERT OR REPLACE keeps one, so stored can be
-# lower by a small dedup count. Stored higher than logged would be a real bug.
+# two rows with the same primary key (the table's PK omits commodity_group);
+# INSERT OR REPLACE keeps one, so stored can be lower by a dedup count. Stored higher
+# than logged would be a real bug. Dates are chosen deterministically so every run
+# gives the same result instead of depending on a random sample.
 print("\n=== spot check ===")
-sample = [r[0] for r in cur.execute(
-    "SELECT DISTINCT date FROM prices ORDER BY RANDOM() LIMIT 5")]
-for d in sample:
+dates = [r[0] for r in cur.execute("SELECT DISTINCT date FROM prices ORDER BY date")]
+indexes = sorted({0, len(dates) // 4, len(dates) // 2,
+                  3 * len(dates) // 4, len(dates) - 1})
+for d in [dates[i] for i in indexes]:
     actual = cur.execute("SELECT COUNT(*) FROM prices WHERE date=?", (d,)).fetchone()[0]
     logged = cur.execute(
-        "SELECT SUM(rows) FROM fetch_log WHERE date=? AND status='OK'", (d,)).fetchone()[0]
-    ok = actual <= logged and (logged - actual) <= 3
+        "SELECT SUM(rows) FROM fetch_log WHERE date=? AND status='OK'", (d,)).fetchone()[0] or 0
+    ok = actual <= logged
     check(ok, f"rows consistent with fetch_log for {d}",
           f"prices={actual} fetch_log={logged} (pk-dedup={logged - actual})")
 

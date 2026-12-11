@@ -3,6 +3,10 @@ out/
 tests/build/
 *.class
 
+# Python bytecode
+__pycache__/
+*.py[cod]
+
 # Local datasets — rebuild with agmarknet/puller.py (see agmarknet/README.md).
 # The databases are 69 MB each and stay on the working machine only.
 agmarknet/*.db

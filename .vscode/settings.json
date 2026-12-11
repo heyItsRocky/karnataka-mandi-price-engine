@@ -1,0 +1,13 @@
+{
+  "java.project.sourcePaths": ["src"],
+  "java.project.outputPath": "out",
+  "java.project.referencedLibraries": ["lib/**/*.jar"],
+  "java.configuration.updateBuildConfiguration": "disabled",
+  "editor.fontSize": 16,
+  "window.zoomLevel": 1,
+  "explorer.excludeGitIgnore": true,
+  "files.exclude": {
+    "**/.backup_pre_insight": true,
+    "**/tests/build": true
+  }
+}

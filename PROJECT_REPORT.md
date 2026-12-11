@@ -24,7 +24,7 @@ data.gov.in CSV export at **99.9 % byte-identical prices**.
 
 | Artifact | Location |
 |---|---|
-| Java application (14 classes, ~1,930 lines) | `src/cropprice/` |
+| Java application (15 classes, ~2,400 lines) | `src/cropprice/` |
 | Build & run script | `run.sh` (classpath `out:lib/*`, native-access flag) |
 | SQLite driver (only external library) | `lib/sqlite-jdbc-3.54.1.0.jar` |
 | **Karnataka price database** (the dataset) | `agmarknet/karnataka.db` (69 MB) |
