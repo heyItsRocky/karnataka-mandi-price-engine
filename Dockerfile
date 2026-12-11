@@ -30,4 +30,4 @@ COPY --from=database /tmp/karnataka.db ./agmarknet/karnataka.db
 
 EXPOSE 8080
 # Platforms set $PORT; WebMain falls back to 8080 when it is absent.
-CMD ["java", "-cp", "out:lib/*", "cropprice.WebMain", "--mandi-db", "agmarknet/karnataka.db", "--web", "web"]
+CMD ["java", "--enable-native-access=ALL-UNNAMED", "-cp", "out:lib/*", "cropprice.WebMain", "--mandi-db", "agmarknet/karnataka.db", "--web", "web"]
