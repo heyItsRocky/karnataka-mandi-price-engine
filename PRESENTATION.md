@@ -117,6 +117,10 @@ terminal, but it is **not** the primary demo.
 - The page defaults to Alasande Gram / APMC Hubballi. It shows the latest
   observation, daily and weekly chart, forecast, validation metrics and weekly
   table.
+- Verified 11 December 2026 against the console: ₹7,693 latest, +196.70
+  (+3.16 %) week over week, moving average ₹7,221.79, MAE ₹848.42, 257,381
+  records. On 15 December it will show age 10 days and the historical-projection
+  banner, matching the console.
 - If the URL does not load, do not troubleshoot it on stage. Switch to the
   console demo or the scripted backup in §2.
 - Local fallback on the presentation laptop:
@@ -144,7 +148,7 @@ terminal, but it is **not** the primary demo.
 | Selected series | Alasande Gram @ APMC Hubballi, 157 daily / 50 weekly observations |
 | Forecast target | 2026-12-07 → 2026-12-13 (labelled a historical projection on 15 Dec) |
 | Best method on this series | Moving average (k=3): MAE 848.42, MAPE 11.62 %, beats naive by 292.90 |
-| Code size | 15 classes, about 2,400 lines, plain `javac`/`java` |
+| Code size | 19 classes (15 core + 4 web), about 3,200 lines, plain `javac`/`java` |
 
 ---
 

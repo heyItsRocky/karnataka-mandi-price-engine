@@ -8,6 +8,8 @@
 **Support owner:** Member B (pre-sprint support only; no remaining work is a technical dependency)
 
 > **Authority:** This document replaces the web-application implementation plan in v1.2. It is the current working plan for the simplified Java console application. Retain the accepted data-integrity and forecasting requirements unless a later decision explicitly changes them.
+>
+> **Addendum — 11 December 2026:** At the user's request, an optional read-only web demo was added after the console MVP. It reuses the same Java analysis classes and does not replace the console as the primary deliverable. The console scope below is unchanged.
 
 ---
 

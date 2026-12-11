@@ -65,8 +65,10 @@ the order and lines stay the same.
 > third, what is a defensible short-term estimate, and how accurate has that method
 > actually been on this series?"
 
-> "It is a Java console application. It runs with one command on a normal laptop —
-> no website, no server, no internet needed during the demonstration."
+> "The main demo is a Java console application. It runs with one command on a normal
+> laptop — no server, no database server, and no internet needed during the
+> demonstration. A read-only web view is also deployed from the same Java engine, but
+> the console is the reliable path."
 
 > "The data is real. It comes from the official Agmarknet 2.0 service: twelve months,
 > **257,784 records**, all **31 Karnataka districts**, and **143 commodities**. We
@@ -224,7 +226,8 @@ Point at the `main` method and the `MandiDb` call, not every line.
 
 > "`ConsoleMenu` contains the numbered menus and the six report sections. `run.sh`
 > compiles with `javac -Xlint:all` and runs with the SQLite jar only when `--mandi-db`
-> is supplied. There is no build tool and no server."
+> is supplied. There is no build tool, and the console needs no application server.
+> The optional web view adds a small built-in HTTP server but reuses the same engine."
 
 ### If they ask "show me a class you wrote"
 
@@ -240,8 +243,9 @@ Then run the tests:
 ./tests/run_tests.sh
 ```
 
-> "Those are framework-free tests — 36 scenarios covering normal, increasing,
-> decreasing, unchanged, missing-week, stale and insufficient-history cases."
+> "Those are framework-free tests — 40 checks covering normal, increasing,
+> decreasing, unchanged, missing-week, stale, historical-label and
+> insufficient-history cases."
 
 ---
 
@@ -277,8 +281,9 @@ Then run the tests:
 > recommendation."
 
 > "The natural next steps are more verified sources, regional-language output, and a
-> simple web or mobile front end. The data and the logic are already separated, so
-> the console can stay as the reliable core."
+> full web or mobile front end. A read-only web view already exists; the next step is
+> interaction, not a rewrite. The data and the logic are already separated, so the
+> console can stay as the reliable core."
 
 > "Thank you. We are happy to take questions."
 
@@ -331,9 +336,11 @@ do **not** get defensive. The key distinction is:
 > tool makes the age and the uncertainty visible."
 
 **"Why a console app instead of a website?"**
-> "Reliability for the demonstration and for low-resource machines. There is no server
-> to configure, no database server, and no internet dependency at run time. The core
-> logic can later sit behind a web or mobile interface."
+> "The console is the reliable path for the demonstration and for low-resource
+> machines: no server to configure, no database server, and no internet dependency at
+> run time. We also deployed a read-only web view as a thin layer over the same Java
+> engine, but the console stays primary because it cannot be affected by hosting or
+> network problems."
 
 **"What are the limitations?"**
 > "Price history only, a ten-week validation window, and one verified Karnataka
