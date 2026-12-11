@@ -1,0 +1,14 @@
+.git
+.gitignore
+.vscode
+out
+tests/build
+agmarknet/*.db
+agmarknet/*.db-wal
+agmarknet/*.db-shm
+agmarknet/run.log
+data
+output
+report
+*.docx
+*.md

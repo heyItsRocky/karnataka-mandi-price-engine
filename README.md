@@ -60,6 +60,41 @@ mkdir -p out
 javac -encoding UTF-8 -d out $(find src -name '*.java')
 ```
 
+### Web demo (optional)
+
+The console stays the primary interface. A read-only web view is included for a
+browser demo; it reuses the same `PriceService`, `MarketInsightService`,
+`ForecastService` and `MetricsCalculator` classes, so both views show the same
+numbers.
+
+```bash
+./serve.sh
+./serve.sh --mandi-db agmarknet/karnataka.db --port 8080
+```
+
+Open <http://localhost:8080>. The API is read-only:
+
+| Endpoint | Returns |
+|---|---|
+| `/healthz` | `ok` when the server is ready |
+| `/api/meta` | dataset snapshot, coverage and counts |
+| `/api/series` | forecast-ready series for the picker |
+| `/api/history?id=<n>` | daily and weekly history for one series |
+| `/api/insight?id=<n>` | latest record, week movement, range, forecast and validation |
+
+The server binds `0.0.0.0:$PORT` (default `8080`) and serves only the files under
+`web/`. Chart.js 4.4.7 is vendored locally, so the page needs no CDN.
+
+Container build:
+
+```bash
+docker build -t karnataka-mandi-price-engine .
+docker run --rm -p 8080:8080 karnataka-mandi-price-engine
+```
+
+The image downloads the 69 MB SQLite database from the GitHub Release `data-v1`
+and runs the JVM with `-Xmx300m` so it fits a 512 MB host.
+
 ## Where the data goes
 
 ```text

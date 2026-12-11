@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Karnataka mandi price explorer built on the Java Crop Price Console engine.">
+  <title>Karnataka Mandi Price Engine</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2334d399'/%3E%3Cpath d='M14 46 L26 30 L36 36 L50 18' stroke='%230b1220' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22"><path d="M4 25 L12 14 L18 18 L28 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <p class="eyebrow">Karnataka · Agmarknet</p>
+          <h1>Mandi Price Engine</h1>
+        </div>
+      </div>
+      <div class="badges">
+        <span id="snapshot-badge" class="badge">Loading…</span>
+        <span class="badge badge-live"><span class="pulse"></span> Read-only demo</span>
+      </div>
+    </header>
+
+    <div id="error-banner" class="banner banner-error hidden"></div>
+
+    <section class="card picker">
+      <div class="picker-label">
+        <label for="series">Series</label>
+        <span class="muted small">One source, one crop, one market — never mixed</span>
+      </div>
+      <select id="series" aria-label="Select a price series"></select>
+      <p id="series-meta" class="muted small"></p>
+    </section>
+
+    <section id="projection-banner" class="banner banner-warn hidden"></section>
+
+    <section id="stats" class="stats" aria-label="Dataset summary"></section>
+
+    <section class="layout">
+      <article class="card chart-card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Price history</p>
+            <h2>Modal price per quintal</h2>
+          </div>
+          <div class="legend">
+            <span><i class="dot daily"></i>Daily</span>
+            <span><i class="dot weekly"></i>Weekly mean</span>
+          </div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="price-chart" role="img" aria-label="Daily and weekly modal price chart"></canvas>
+        </div>
+        <p class="muted small" id="chart-note">Observed days only; gaps are not interpolated.</p>
+      </article>
+
+      <aside class="side">
+        <article class="card latest" id="latest-card">
+          <p class="empty">Loading latest observation…</p>
+        </article>
+        <article class="card" id="movement-card"></article>
+        <article class="card" id="forecast-card"></article>
+        <article class="card" id="validation-card"></article>
+      </aside>
+    </section>
+
+    <section class="layout lower">
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Weekly summary</p>
+            <h2>Recent observed weeks</h2>
+          </div>
+          <span class="muted small">Last 10</span>
+        </div>
+        <div class="table-wrap">
+          <table id="weeks-table"></table>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-head">
+          <div>
+            <p class="eyebrow">Provenance</p>
+            <h2>Dataset</h2>
+          </div>
+          <span class="badge badge-ok">Official source</span>
+        </div>
+        <div id="dataset-card" class="kv"></div>
+      </article>
+    </section>
+
+    <footer>
+      <p><strong>AGMARKNET</strong> · official Agmarknet 2.0 API · snapshot <span id="footer-date">—</span>. Prices are wholesale modal prices; forecasts are estimates, not trading advice.</p>
+      <p class="muted small">The console application is the primary interface. This page is a read-only view generated from the same Java engine.</p>
+    </footer>
+  </div>
+
+  <script src="/vendor/chart.umd.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
