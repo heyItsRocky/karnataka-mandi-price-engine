@@ -6,13 +6,13 @@
 
 | | |
 |---|---|
-| **Course** | **[FILL IN: course name and code]** |
-| **Institution** | **[FILL IN: institution]** |
-| **Department** | **[FILL IN: department]** |
-| **Team** | **[FILL IN: Member A name and USN]**, **[FILL IN: Member B name and USN]** |
-| **Guide** | **[FILL IN: guide name]** |
-| **Academic year** | **[FILL IN]** |
-| **Submission date** | 7 December 2026 |
+| **Course** | Object Oriented Programming with Java Lab (1BICL307B) |
+| **Institution** | Bangalore Institute of Technology, Bengaluru |
+| **Department** | Computer Science & Engineering (IoT and Cybersecurity including Blockchain Technology) |
+| **Team** | Rakshith **[FILL IN: USN]**, Vaishnavi S **[FILL IN: USN]** |
+| **Guide** | Prof. C T Praveen Chandra, Assistant Professor, Dept. of CSE (ICB) |
+| **Academic year** | 2026–27 |
+| **Submission date** | 15 December 2026 |
 
 ---
 
@@ -30,10 +30,12 @@ historical series, compares the date coverage of comparable sources, and produce
 short-horizon price estimate using a naive baseline, a moving average and a linear
 regression, each validated chronologically per series.
 
-The system deliberately avoids a web interface, a database server and any build tool. It
-runs from the command line on a standard JDK; its only external library is the embedded
+The core system deliberately avoids a web interface, a database server and any build tool.
+It runs from the command line on a standard JDK; its only external library is the embedded
 SQLite JDBC driver used to read the project's historical price database, and that driver
-is needed only when the optional database input is requested. Its central design constraint is source
+is needed only when the optional database input is requested. An optional read-only web
+view, added after the console MVP, serves the same analysis over HTTP for demonstration;
+it does not replace the console or perform independent calculations. Its central design constraint is source
 integrity: records from different datasets are never concatenated, deduplicated across
 sources, or used to extend one another's history, and every forecast and accuracy metric
 is computed for exactly one series identified by source, crop, market, variety, grade and
@@ -100,13 +102,15 @@ The project set out to:
 from the project's own SQLite price database; in-memory processing;
 formatted text output; three forecast methods; per-series chronological validation.
 
-**Out of scope:** a website or browser interface; REST APIs or a web server; Spring Boot or
-Javalin; HTML, CSS, JavaScript or Chart.js; login, admin panels, hosting or cloud
-deployment; a relational database server for the first version; a mobile application; deep
-learning or ARIMA; and any unverified third-party live API dependency.
+**Out of scope for the core deliverable:** a full website or browser application; REST
+APIs as a product feature; Spring Boot or Javalin; login, admin panels, multi-user hosting
+or cloud database services; a relational database server for the first version; a mobile
+application; deep learning or ARIMA; and any unverified third-party live API dependency.
 
 The project was originally specified as a web application. It was re-scoped to a console
-application, and this report describes the console implementation only.
+application, and the console is the primary implementation described in this report. A
+thin read-only web demo was later added as an optional presentation aid (§4.4), reusing the
+same analysis classes without changing the console workflow.
 
 ---
 
@@ -321,6 +325,7 @@ and each record keeps the source identity of the input it came from.
 | `Method` | Forecast method labels |
 | `ConsolePrinter` | Headings, key/value blocks, aligned tables |
 | `ConsoleMenu` | Numbered menus and report sections |
+| `Json`, `WebData`, `WebServer`, `WebMain` | Optional read-only web demo: JSON output, series grouping, HTTP endpoints and static page |
 
 ### 4.3 Input validation
 
@@ -344,6 +349,17 @@ observation, so the loader uses `ResolverStyle.STRICT` throughout.
 
 CSV parsing is a small RFC 4180 implementation rather than a `split(",")`, because market
 names such as `"Azadpur, Delhi"` would otherwise corrupt the row.
+
+### 4.4 Optional web demo
+
+A thin read-only web layer (`Json`, `WebData`, `WebServer`, `WebMain`) exposes the same
+`PriceService`, `MarketInsightService`, `ForecastService` and `MetricsCalculator` classes
+over HTTP and serves a single page from `web/`. It groups records by `SeriesKey` once at
+startup and offers `/healthz`, `/api/meta`, `/api/series`, `/api/history` and
+`/api/insight`; the server binds `0.0.0.0:$PORT` (default 8080). It performs no independent
+analysis and is not required for the console application. The console remains the primary
+interface; the web page is a presentation aid built from the same engine, and its Docker
+image is documented in `README.md`.
 
 ---
 
@@ -385,34 +401,67 @@ message and a non-zero exit code. No stack trace is shown to the user.
 
 ## 6. Results
 
-> **FILL IN — this section must be populated from a run on real downloaded data.**
-> Run the program against the real file and paste the actual output. Do not carry over
-> any number from the synthetic test data.
+All values below come from a real run on the frozen dataset
+(`./run.sh --demo --mandi-db agmarknet/karnataka.db --demo-crop "Alasande Gram"
+--demo-market "APMC Hubballi"`), not from synthetic test data.
 
 ### 6.1 Dataset
 
 | Property | Value |
 |---|---|
-| Source | **[FILL IN]** |
+| Source | AGMARKNET (Agmarknet 2.0 API, Karnataka), pulled by `agmarknet/puller.py` |
 | Source type | `OFFICIAL_DOWNLOADED` |
-| File name | **[FILL IN]** |
-| Retrieved on | **[FILL IN]** |
-| Records accepted | **[FILL IN]** |
-| Rows rejected | **[FILL IN]** |
-| First observation | **[FILL IN]** |
-| Last observation | **[FILL IN]** |
-| Crop / market / variety / grade / unit | **[FILL IN]** |
-| Weekly observations | **[FILL IN]** |
+| File name | `agmarknet/karnataka.db` (69 MB SQLite) |
+| Retrieved on | 6 December 2026 |
+| Records accepted | 257,381 (from 257,784 raw rows; 403 source-side invalid rows are stored raw and filtered at load) |
+| Rows rejected | 403 |
+| First observation | 2025-12-06 |
+| Last observation | 2026-12-05 |
+| Crop / market / variety / grade / unit | Alasande Gram / APMC Hubballi, Dharwad / Alasande Gram / Other / Rs/quintal |
+| Weekly observations | 50 |
 
 ### 6.2 Latest available record
 
-**[FILL IN — paste the "Latest available record" block from the program output.]**
+```text
+  Crop:                    Alasande Gram
+  Market:                  APMC Hubballi, Dharwad, Karnataka
+  Variety / grade:         Alasande Gram / Other
+  Modal price:             7,693.00 Rs/quintal
+  Minimum price:           4,659.00 Rs/quintal
+  Maximum price:           10,019.00 Rs/quintal
+  Observation date:        2026-12-05
+  Source:                  AGMARKNET
+  Source type:             OFFICIAL_DOWNLOADED
+  Record age:              7 calendar day(s) before 2026-12-12
+```
+
+The record is seven days old on the run date. The program reports that age explicitly
+rather than presenting the price as today's quote.
 
 ### 6.3 Historical series
 
-**[FILL IN — describe the series briefly: number of observations, any missing periods,
-and whether the coverage is daily, near-daily or sparse. Include an excerpt of the table,
-not all of it.]**
+The selected series contains **157 daily observations** between 2025-12-06 and
+2026-12-05, forming **50 weekly observations** across the 53 ISO weeks touched by that
+span; three weeks contain no observations. Reporting is irregular: 42 of the 50 observed
+weeks have two to five observed days, six weeks have a single day, and two have six; no
+week is complete. Longer gaps also occur (for example 27 June to 15 July). Missing dates
+are never filled or interpolated; the table simply skips them. The last observed week
+(2026-11-30 to 2026-12-06) is partial, with 5 of 7 days present.
+
+Excerpt from the end of the history table:
+
+```text
+2026-11-24  TUE  4,859.00   8,859.00  6,935.00
+2026-11-28  SAT  5,532.00   5,532.00  5,532.00
+2026-11-30  MON  8,839.00   9,710.00  9,275.00
+2026-12-01  TUE  6,431.00   6,431.00  6,431.00
+2026-12-02  WED  2,690.00   9,769.00  4,460.00
+2026-12-03  THU  3,179.00   5,639.00  4,292.00
+2026-12-05  SAT  4,659.00  10,019.00  7,693.00
+```
+
+The excerpt shows a three-day gap between 24 and 28 November and single missing days
+elsewhere (29 November, 4 and 6 December); all remain gaps.
 
 ### 6.4 Source coverage
 
@@ -425,15 +474,38 @@ between the two sources, calculated from actual observation dates rather than fi
 
 ### 6.5 Forecast and validation
 
-**[FILL IN — paste the forecast table and the validation table exactly as printed.]**
+```text
+Method                Target week (Mon-Sun)     Estimated modal price  Unit
+---------------------------------------------------------------------------------
+Naive baseline        2026-12-07 to 2026-12-13               6,430.20  Rs/quintal
+Moving average (k=3)  2026-12-07 to 2026-12-13               7,221.79  Rs/quintal
+Linear regression     2026-12-07 to 2026-12-13               6,402.40  Rs/quintal
+  Target week starts:      2026-12-07
+  Target week ends:        2026-12-13
+  The target week contains the program run date; this is a current-week projection.
+```
 
-Interpretation to write alongside the numbers:
+```text
+Method                Test pts  Test week range                MAE      RMSE    MAPE  vs naive
+-----------------------------------------------------------------------------------------------------------
+Naive baseline              10  2026-09-28 to 2026-11-30  1,141.32  1,428.98  15.48%  baseline
+Moving average (k=3)        10  2026-09-28 to 2026-11-30    848.42    978.36  11.62%  beats naive by 292.90
+Linear regression           10  2026-09-28 to 2026-11-30  1,631.15  1,977.20  21.13%  does not beat naive
+  MAE and RMSE are in Rs/quintal. MAPE can be unstable for prices near zero.
+  Metrics cover this series only. No score is pooled across crops, markets or sources.
+```
 
-- Which method produced the lowest MAE on this series?
-- Did the moving average or the regression beat the naive baseline, and by how much?
-- What does the MAPE imply about the practical usefulness of the estimate?
-- How many test points supported the comparison, and therefore how much confidence the
-  result deserves?
+The moving average produced the lowest MAE (**848.42**), ahead of the naive baseline
+(1,141.32) and linear regression (1,631.15). It beats the naive baseline by **292.90
+Rs/quintal, or 25.7 % lower MAE**, and also improves RMSE from 1,428.98 to 978.36.
+Linear regression does not beat the baseline: its MAE is 42.9 % higher, so on this series
+it adds nothing over repeating the last observed value.
+
+The moving average's MAPE of **11.62 %** means a typical weekly estimate is off by about
+one-ninth of the observed price. That is useful for a directional, short-horizon signal,
+but not accurate enough to treat as a quote or a trading recommendation. The comparison
+rests on **10 test points**, one per week from 2026-09-28 to 2026-11-30, so the result
+describes that recent window with modest confidence rather than long-run behaviour.
 
 ### 6.6 Verification of program behaviour
 
@@ -492,9 +564,11 @@ last observed value?
 - A forecast is an estimate, not a guarantee or a trading recommendation.
 - Results apply only to the tested source, crop, market, variety/grade and validation
   period.
-- **[FILL IN: state how many sources and how many crop–market series were actually
-  verified. If only one source or one series was used, say so plainly rather than
-  implying wider coverage.]**
+- Only one source contained a Karnataka series (AGMARKNET), and the forecast,
+  validation and insight pipeline was verified end to end on one crop–market series:
+  Alasande Gram at APMC Hubballi. The data.gov.in snapshot has no Karnataka rows, so
+  second-source coverage could not be tested for this state; the gap/overlap logic is
+  verified separately on synthetic two-source data (§6.6).
 - The validation period is short relative to a full agricultural season, so the metrics
   describe the recent test window and not long-run behaviour.
 
@@ -506,9 +580,10 @@ The project delivers a working console application that reads real-format mandi 
 CSVs, reports the latest available observation with its true age and provenance, presents
 source-specific history, compares coverage between comparable sources, and produces a
 short-horizon estimate with per-series chronological validation against a naive baseline.
-It does so without a web server, network access or a database server at run time — inputs
-are local files, read either as CSV or through one embedded driver jar — and it enforces
-source integrity in code rather than by convention.
+The console does so without a web server, network access or a database server at run
+time — inputs are local files, read either as CSV or through one embedded driver jar —
+and it enforces source integrity in code rather than by convention. An optional read-only
+web view serves the same analysis for demonstration without reimplementing it.
 
 Future work, in rough order of value:
 

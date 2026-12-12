@@ -24,7 +24,7 @@ data.gov.in CSV export at **99.9 % byte-identical prices**.
 
 | Artifact | Location |
 |---|---|
-| Java application (15 classes, ~2,400 lines) | `src/cropprice/` |
+| Java application (19 classes, ~3,200 lines; 15 console + 4 optional web demo) | `src/cropprice/` |
 | Build & run script | `run.sh` (classpath `out:lib/*`, native-access flag) |
 | SQLite driver (only external library) | `lib/sqlite-jdbc-3.54.1.0.jar` |
 | **Karnataka price database** (the dataset) | `agmarknet/karnataka.db` (69 MB) |
@@ -36,7 +36,7 @@ data.gov.in CSV export at **99.9 % byte-identical prices**.
 | Real-data demonstration run | `output/demo_runs/demo_real_2026-12-06.txt` |
 | Multi-state comparison table (18 states) | `report/multistate_comparison_2026-12-06.csv` |
 | MSP-vs-market snapshot (24 commodities) | `report/dashboard_msp_vs_market_2026-12-06.csv` |
-| Academic report (draft, 20 placeholders open) | `report/Report_Draft.md` + `report/HOW_TO_FINISH.md` |
+| Academic report (draft; only the two USNs remain to fill) | `report/Report_Draft.md` + `report/HOW_TO_FINISH.md` |
 | Engineering blueprint (decisions DR-001…DR-017) | `Crop_Price_Engineering_Blueprint_v1.3_Java_Console.md` |
 | Raw downloads preserved unchanged | `data/raw/` |
 

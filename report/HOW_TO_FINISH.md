@@ -1,24 +1,25 @@
 # How to finish the report
 
-`Report_Draft.md` is structurally complete. Everything that depends on real data is marked
-**FILL IN** — 25 places. Nothing synthetic was carried into it.
+`Report_Draft.md` is structurally complete. The data-dependent sections were filled from
+the real-data run on 12 December 2026; only the two USNs in the title block remain.
+Nothing synthetic was carried into it.
 
-## 1. Before you touch the report
+## 1. Where the numbers came from
 
-The results section must come from a real run. Until a real CSV is in `data/prepared/`,
-the report is not submittable, regardless of how complete the prose is.
+The results come from a real run against the frozen Karnataka database:
 
 ```bash
-# after placing the real file
-./run.sh --demo | tee output/demo_runs/demo_real_$(date +%F).txt
+./run.sh --demo --mandi-db agmarknet/karnataka.db \
+  --demo-crop "Alasande Gram" --demo-market "APMC Hubballi" \
+  | tee output/demo_runs/demo_real_$(date +%F).txt
 ```
 
-That single file supplies every number you need.
+Re-run only if the database changes; the dataset is frozen for the presentation.
 
-## 2. Placeholder checklist
+## 2. What was filled (for reference)
 
-**Title block (6)** — course code, institution, department, both names and USNs, guide,
-academic year.
+**Title block** — course, institution, department, names, guide and academic year are
+filled; only the two USNs remain.
 
 **Section 2.1 (3)** — what was actually downloaded and from where; whether a data.gov.in
 resource was verified; and the plain statement of which sources were used and which were
@@ -52,7 +53,7 @@ grep -n "FILL IN" report/Report_Draft.md
 
 ## 3. Things to check before submitting
 
-- [ ] `grep -c "FILL IN" report/Report_Draft.md` returns **0**
+- [ ] `grep -n "FILL IN" report/Report_Draft.md` shows only the two USN lines
 - [ ] No number in the report came from `data/testdata/`
 - [ ] The report says honestly which sources were and were not verified
 - [ ] The metrics table shows a test-point count and a test week range, not just MAE

@@ -168,11 +168,12 @@ Type, one at a time:
 
 ## Technical close — after exit
 
-> "Under the hood this is **15 Java classes**, about **2,400 lines**, using only
-> `javac` and `java`, with an optional SQLite input. The dataset has **257,784 rows**
-> across **31 of 31 districts**; 403 rows with self-contradictory prices published by
-> the source are rejected at load and reported, never silently repaired. That is the
-> technical story. **[Teammate Name]** will close with what this means in practice."
+> "Under the hood this is **19 Java classes**, about **3,200 lines** — 15 for the
+> console and 4 for the optional read-only web demo — using only `javac` and `java`,
+> with an optional SQLite input. The dataset has **257,784 rows** across **31 of 31
+> districts**; 403 rows with self-contradictory prices published by the source are
+> rejected at load and reported, never silently repaired. That is the technical story.
+> **[Teammate Name]** will close with what this means in practice."
 
 ---
 
