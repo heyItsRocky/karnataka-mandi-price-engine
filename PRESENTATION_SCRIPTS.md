@@ -185,8 +185,8 @@ Open it in **VS Code** (already installed and configured):
 code "$HOME/Projects/Java Project"
 ```
 
-The Explorer shows `src/cropprice` with 15 Java files. Do **not** scroll through
-everything. Show these six files in this order, about 15–20 seconds each.
+The Explorer shows `src/cropprice` with 19 Java files (15 console + 4 web). Do **not**
+scroll through everything. Show these six groups in this order, about 15–20 seconds each.
 
 ### 1. `Main.java` — the entry point
 
