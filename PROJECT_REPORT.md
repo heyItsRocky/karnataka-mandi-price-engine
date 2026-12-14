@@ -260,10 +260,15 @@ forecast + validation tables for the target week 2026-12-07 → 2026-12-13.
 - Clean rebuild from scratch: `javac -Xlint:all` → **0 warnings, 0 errors**.
 - Full app run on the finished dataset: **exit 0**, all sections rendered.
 - Data-side QA (`verify.py`): **0 failures**.
-- Outstanding: the academic report (`report/Report_Draft.md`) still has **20
-  `FILL IN` placeholders** (6 title block, 14 in §6/§8) — owned by the report
-  author; all needed numbers are in `agmarknet/README.md`, `verify.py` output and
-  the demo file. Conversion: `pandoc report/Report_Draft.md -o report/Report.docx`.
+- Day-before pre-flight (14 Dec 2026, `PRESENTATION.md` §0): real-data demo **exit 0**,
+  test suite **passed=40 failed=0**, `verify.py` **ALL CHECKS PASSED**, clean rebuild
+  0 warnings/0 errors, Railway `/healthz` → `ok`. No code was changed after this check.
+- Outstanding: the academic report (`report/Report_Draft.md`) has **2 `FILL IN`
+  placeholders** — the two student USNs in the title block, which only the team can
+  supply. Every data-dependent section was filled from the verified real-data run on
+  12 Dec 2026; find the remaining ones with `grep -n "FILL IN" report/Report_Draft.md`.
+  Conversion verified with pandoc 3.14 on 14 Dec 2026:
+  `pandoc report/Report_Draft.md -o report/Report_Draft.docx`.
 
 ## 8. Limitations (stated honestly)
 
