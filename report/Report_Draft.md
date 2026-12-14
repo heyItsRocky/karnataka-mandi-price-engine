@@ -16,6 +16,99 @@
 
 ---
 
+## Certificate
+
+This is to certify that the Micro Project entitled **"Crop Price Detection and Prediction
+System"**, submitted in partial fulfillment of the requirements of the **Object Oriented
+Programming with Java Lab (1BICL307B)**, is a bona fide work carried out by the following
+Third Semester students of the Department of Computer Science and Engineering (IoT and
+Cybersecurity including Blockchain Technology), Bangalore Institute of Technology,
+Bengaluru, during the academic year 2026–27.
+
+| **Name of Student** | **USN** |
+|---|---|
+| Rakshith | **[FILL IN: USN]** |
+| Vaishnavi S | **[FILL IN: USN]** |
+
+The work presented in this report is submitted in partial fulfillment of the requirements
+of the prescribed curriculum.
+
+| | |
+|---|---|
+| **Guide** | **HOD** |
+| Prof. C T Praveen Chandra | Dr. Shivakumar B R |
+| Assistant Professor | HOD & Professor |
+| Dept. of CSE (ICB) | Dept. of CSE (ICB) |
+| BIT, Bengaluru-04 | BIT, Bengaluru-04 |
+
+---
+
+## Acknowledgement
+
+We express our sincere gratitude to our faculty member, **C T Praveen Chandra**,
+Assistant Professor, Department of CSE (ICB), for her valuable guidance, continuous
+support and insightful suggestions throughout the development and completion of this
+micro project. Her encouragement and expert guidance helped us understand the concepts
+of object-oriented programming using Java and successfully implement them in our project.
+
+We would also like to thank **Dr. Shivakumar B R**, Professor and Head, Department of
+CSE (ICB), for constant encouragement and support. We are grateful to our institution
+for providing the necessary resources, infrastructure and academic environment that
+enabled us to successfully complete this project.
+
+Finally, we extend our heartfelt appreciation to all team members for their cooperation,
+dedication and active participation. The collective effort, effective coordination and
+shared commitment of each member played a crucial role in the successful completion of
+this micro project.
+
+---
+
+## Table of Contents
+
+- Abstract
+- 1. Introduction
+  - 1.1 Background
+  - 1.2 Problem statement
+  - 1.3 Objectives
+  - 1.4 Scope
+- 2. Data Sources and Integrity
+  - 2.1 Source selection
+  - 2.2 Provenance
+  - 2.3 Source separation
+  - 2.4 Prepared CSV format
+- 3. Methodology
+  - 3.1 Series identity
+  - 3.2 Weekly aggregation
+  - 3.3 Forecast methods
+  - 3.4 Forecast target
+  - 3.5 Validation design
+  - 3.6 Metrics
+- 4. System Design
+  - 4.1 Architecture
+  - 4.2 Class responsibilities
+  - 4.3 Input validation
+  - 4.4 Optional web demo
+- 5. Implementation
+  - 5.1 Technology
+  - 5.2 Output formatting
+  - 5.3 Error handling
+- 6. Results
+  - 6.1 Dataset
+  - 6.2 Latest available record
+  - 6.3 Historical series
+  - 6.4 Source coverage
+  - 6.5 Forecast and validation
+  - 6.6 Verification of program behaviour
+- 7. Discussion
+- 8. Limitations
+- 9. Conclusion and Future Work
+- 10. References
+- Appendix A — Building and running
+- Appendix B — Prepared CSV columns
+- Appendix C — Acceptance checklist
+
+---
+
 ## Abstract
 
 Wholesale agricultural prices in India are published through mandi market reporting

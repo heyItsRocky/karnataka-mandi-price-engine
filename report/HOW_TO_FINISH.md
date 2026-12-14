@@ -1,7 +1,9 @@
 # How to finish the report
 
 `Report_Draft.md` is structurally complete. The data-dependent sections were filled from
-the real-data run on 12 December 2026; only the two USNs in the title block remain.
+the real-data run on 12 December 2026, and the college front matter (Certificate,
+Acknowledgement, Table of Contents) was added on 14 December 2026; only the two USNs
+remain, and those live in the title block and the certificate table.
 Nothing synthetic was carried into it.
 
 ## 1. Where the numbers came from
@@ -53,7 +55,8 @@ grep -n "FILL IN" report/Report_Draft.md
 
 ## 3. Things to check before submitting
 
-- [ ] `grep -n "FILL IN" report/Report_Draft.md` shows only the two USN lines
+- [ ] `grep -n "FILL IN" report/Report_Draft.md` shows only USN placeholders (3 lines:
+      title block + the two certificate rows)
 - [ ] No number in the report came from `data/testdata/`
 - [ ] The report says honestly which sources were and were not verified
 - [ ] The metrics table shows a test-point count and a test week range, not just MAE
@@ -67,7 +70,8 @@ packages needed — installed 06 Dec 2026 after the pacman mirror proved broken)
 
 ```fish
 # DOCX (no TeX required) — verified working:
-pandoc report/Report_Draft.md -o report/Report.docx
+# the Lua filter starts Certificate / Acknowledgement / Contents / Abstract on a new page.
+pandoc report/Report_Draft.md --lua-filter report/pagebreaks.lua -o report/Report_Draft.docx
 
 # PDF needs a TeX engine (not installed). Quickest PDF route:
 # open the DOCX in Google Docs → File → Download → PDF.

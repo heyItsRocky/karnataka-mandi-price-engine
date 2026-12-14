@@ -263,12 +263,15 @@ forecast + validation tables for the target week 2026-12-07 → 2026-12-13.
 - Day-before pre-flight (14 Dec 2026, `PRESENTATION.md` §0): real-data demo **exit 0**,
   test suite **passed=40 failed=0**, `verify.py` **ALL CHECKS PASSED**, clean rebuild
   0 warnings/0 errors, Railway `/healthz` → `ok`. No code was changed after this check.
-- Outstanding: the academic report (`report/Report_Draft.md`) has **2 `FILL IN`
-  placeholders** — the two student USNs in the title block, which only the team can
-  supply. Every data-dependent section was filled from the verified real-data run on
-  12 Dec 2026; find the remaining ones with `grep -n "FILL IN" report/Report_Draft.md`.
-  Conversion verified with pandoc 3.14 on 14 Dec 2026:
-  `pandoc report/Report_Draft.md -o report/Report_Draft.docx`.
+- Outstanding: the academic report (`report/Report_Draft.md`) has **4 `FILL IN` slots on
+  3 lines** — the two student USNs in the title block and in the certificate table, which
+  only the team can supply. Every data-dependent section was filled from the verified
+  real-data run on 12 Dec 2026; find the remaining ones with
+  `grep -n "FILL IN" report/Report_Draft.md`.
+  College front matter (Certificate, Acknowledgement, Table of Contents) added 14 Dec 2026
+  from `Java-Micro project Report-Template.docx`. Conversion verified with pandoc 3.14 on
+  14 Dec 2026:
+  `pandoc report/Report_Draft.md --lua-filter report/pagebreaks.lua -o report/Report_Draft.docx`.
 
 ## 8. Limitations (stated honestly)
 
