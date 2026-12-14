@@ -73,9 +73,16 @@ packages needed — installed 06 Dec 2026 after the pacman mirror proved broken)
 # the Lua filter starts Certificate / Acknowledgement / Contents / Abstract on a new page.
 pandoc report/Report_Draft.md --lua-filter report/pagebreaks.lua -o report/Report_Draft.docx
 
-# PDF needs a TeX engine (not installed). Quickest PDF route:
-# open the DOCX in Google Docs → File → Download → PDF.
+# PDF — verified working (typst 0.15.1, installed 14 Dec 2026 under ~/.local/opt):
+pandoc report/Report_Draft.md --lua-filter report/pagebreaks.lua --pdf-engine=typst \
+  -o report/Report_Draft.pdf
+
+# Fallback if typst is missing: open the DOCX in Google Docs → File → Download → PDF.
 ```
+
+Both conversions were verified on 14 December 2026: the DOCX and the 44-page PDF both
+contain the Certificate, Acknowledgement, Table of Contents, Abstract and every section
+through Appendix C.
 
 Check with your college which format is required before spending time on conversion.
 
