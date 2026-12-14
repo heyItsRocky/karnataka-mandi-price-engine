@@ -55,13 +55,19 @@ grep -n "FILL IN" report/Report_Draft.md
 
 ## 3. Things to check before submitting
 
+Verified 14 December 2026 (all but the first box are now done):
+
 - [ ] `grep -n "FILL IN" report/Report_Draft.md` shows only USN placeholders (3 lines:
-      title block + the two certificate rows)
-- [ ] No number in the report came from `data/testdata/`
-- [ ] The report says honestly which sources were and were not verified
-- [ ] The metrics table shows a test-point count and a test week range, not just MAE
-- [ ] The report states that a forecast is an estimate, not a trading recommendation
-- [ ] Appendix C matches the actual acceptance checklist in the blueprint
+      title block + the two certificate rows) — **the only remaining item**
+- [x] No dataset number in the report came from `data/testdata/` — the single `testdata`
+      mention (Appendix C, gap/overlap row) is explicitly labelled behaviour evidence for
+      a feature that needs a second source, not a result number
+- [x] The report says honestly which sources were and were not verified — §2.1 "Actually
+      used" / "Investigated but unavailable" (CEDA mirror, data.gov.in API 403)
+- [x] The metrics table shows a test-point count and a test week range, not just MAE — §6.5
+- [x] The report states that a forecast is an estimate, not a trading recommendation
+- [x] Appendix C matches the actual acceptance checklist in the blueprint — 27 items in
+      both, counted 14 December 2026
 
 ## 4. Converting to PDF or DOCX
 

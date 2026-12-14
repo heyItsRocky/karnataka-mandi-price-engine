@@ -30,6 +30,11 @@ curl -fsS https://web-production-cc7b9721.up.railway.app/healthz
 
 If all checks pass, stop preparing. Do not change code after this check.
 
+**Last pre-flight: 14 December 2026, 21:34 IST — all green.** Demo exit 0, tests
+`passed=40 failed=0`, `verify.py` ALL CHECKS PASSED, `/healthz` → `ok`. The report was
+converted to DOCX and PDF after this run; no application code changed. Repeat §0 on the
+presentation laptop in the morning.
+
 ### If you present on a different laptop
 
 Copy these, not just the git clone:
