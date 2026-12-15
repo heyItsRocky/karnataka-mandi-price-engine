@@ -35,6 +35,11 @@ If all checks pass, stop preparing. Do not change code after this check.
 converted to DOCX and PDF after this run; no application code changed. Repeat §0 on the
 presentation laptop in the morning.
 
+**Morning check, 15 December 2026, 07:55 IST:** console demo exit 0 (309 lines, no
+`SYNTHETIC` banner, historical-projection label present), tests `passed=40 failed=0`,
+live `/healthz` → `ok`. The pre-UI build is preserved on GitHub as branch
+`backup/pre-ui` and tag `backup-pre-ui` (commit `6c411c9`).
+
 ### If you present on a different laptop
 
 Copy these, not just the git clone:
@@ -122,6 +127,17 @@ terminal, but it is **not** the primary demo.
 - The page defaults to Alasande Gram / APMC Hubballi. It shows the latest
   observation, daily and weekly chart, forecast, validation metrics and weekly
   table.
+- Second build of the site (15 December 2026) adds three pages on the same API:
+  **Explore series** (`/explore.html`) searches all 3,904 series with district,
+  commodity and forecast-ready filters plus paging; **Districts**
+  (`/districts.html`) shows all 31 districts with row/market/series counts and a
+  top-12 chart; **About the data** (`/about.html`) explains provenance and the
+  forecast method. The overview page is unchanged apart from the nav bar.
+- Rollback if the new pages misbehave: the old single-page build is GitHub branch
+  `backup/pre-ui` / tag `backup-pre-ui` (commit `6c411c9`). In Railway:
+  Deployments → the deployment built from `6c411c9` → Redeploy. Locally:
+  `git switch backup/pre-ui && ./serve.sh --port 8080`. The console demo in §2 is
+  unaffected either way.
 - Verified 11 December 2026 against the console: ₹7,693 latest, +196.70
   (+3.16 %) week over week, moving average ₹7,221.79, MAE ₹848.42, 257,381
   records. On 15 December it will show age 10 days and the historical-projection
