@@ -1,6 +1,6 @@
-# Crop Price Detection and Prediction System
+# AI based Crop Recommendation System
 
-### A Standalone Java Console Application for Wholesale Mandi Price Lookup and Short-Horizon Forecasting
+### A Price-Intelligence Module for Karnataka Mandi Data: Java Console Application with Short-Horizon Forecasting
 
 ---
 
@@ -18,7 +18,7 @@
 
 ## Certificate
 
-This is to certify that the Micro Project entitled **"Crop Price Detection and Prediction
+This is to certify that the Micro Project entitled **"AI based Crop Recommendation
 System"**, submitted in partial fulfillment of the requirements of the **Object Oriented
 Programming with Java Lab (1BICL307B)**, is a bona fide work carried out by the following
 Third Semester students of the Department of Computer Science and Engineering (IoT and
