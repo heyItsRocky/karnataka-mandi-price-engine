@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How the Karnataka mandi price dataset was collected, what the forecasts mean, and how to run the console application.">
+  <title>About the data — Karnataka Mandi Price Engine</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2334d399'/%3E%3Cpath d='M14 46 L26 30 L36 36 L50 18' stroke='%230b1220' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="about">
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22"><path d="M4 25 L12 14 L18 18 L28 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <p class="eyebrow">Karnataka · Agmarknet</p>
+          <h1>Mandi Price Engine</h1>
+        </div>
+      </a>
+      <div class="badges">
+        <span id="snapshot-badge" class="badge">Loading…</span>
+        <span class="badge badge-live"><span class="pulse"></span> Read-only demo</span>
+      </div>
+    </header>
+
+    <nav class="sitenav" aria-label="Sections">
+      <a href="/" data-page="overview">Overview</a>
+      <a href="/explore.html" data-page="explore">Explore series</a>
+      <a href="/districts.html" data-page="districts">Districts</a>
+      <a href="/about.html" data-page="about">About the data</a>
+    </nav>
+
+    <div id="error-banner" class="banner banner-error hidden"></div>
+
+    <section class="page-head">
+      <p class="eyebrow">Method</p>
+      <h2 class="page-title">About the data and the forecasts</h2>
+      <p class="lede">
+        A read-only view of the dataset behind the Java console application. The same
+        one-series-at-a-time rules apply here: nothing is pooled across markets, crops,
+        varieties or sources.
+      </p>
+    </section>
+
+    <section class="layout">
+      <div class="main-col">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Provenance</p>
+              <h2>Where the numbers come from</h2>
+            </div>
+            <span class="badge badge-ok">Official source</span>
+          </div>
+          <div id="provenance" class="kv"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Method</p>
+              <h2>How a forecast is produced</h2>
+            </div>
+          </div>
+          <ol class="steps">
+            <li><strong>One series only.</strong> A series is fixed by source, crop, market,
+              variety, grade and unit. The selector never merges two markets.</li>
+            <li><strong>Weekly aggregation.</strong> Observations are grouped into ISO weeks
+              using the actual observation dates. Missing calendar weeks stay missing —
+              they are never invented.</li>
+            <li><strong>Backtest first.</strong> The last 20% of observed weeks are held out
+              and each method is scored on them. The test-point count and test-week range
+              are printed, so a thin series is visible rather than hidden.</li>
+            <li><strong>Pick, then project.</strong> The method with the lowest backtest MAE
+              is chosen and used for the target week — the next ISO week after the final
+              observed week. If that week has already passed, the result is labelled a
+              historical projection.</li>
+            <li><strong>Read the error bar.</strong> A forecast is an estimate with a
+              measured error, not a trading recommendation.</li>
+          </ol>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Interfaces</p>
+              <h2>Same engine, three ways in</h2>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table plain">
+              <thead>
+                <tr><th scope="col">Interface</th><th scope="col">Use</th><th scope="col">Command</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="strong">Console</td><td>Primary interface; full menu, lookup and forecast</td><td><code>./run.sh</code></td></tr>
+                <tr><td class="strong">Web demo</td><td>Read-only exploration of the same calculations</td><td><code>./serve.sh</code></td></tr>
+                <tr><td class="strong">Web API</td><td>JSON for the pages on this site</td><td><code>/api/meta</code>, <code>/api/series</code>, …</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </article>
+      </div>
+
+      <aside class="side">
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Snapshot</p>
+              <h2>Dataset at a glance</h2>
+            </div>
+          </div>
+          <div id="meta-card" class="kv"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Honesty</p>
+              <h2>What this site does not do</h2>
+            </div>
+          </div>
+          <ul class="plain-list">
+            <li>It does not forecast a crop in general — only one specific market series.</li>
+            <li>It does not fill missing dates or weeks.</li>
+            <li>It does not mix sources, varieties, grades or units.</li>
+            <li>It does not give trading advice.</li>
+          </ul>
+        </article>
+      </aside>
+    </section>
+
+    <footer>
+      <p><strong>AGMARKNET</strong> · official Agmarknet 2.0 API · snapshot <span id="footer-date">—</span>.
+        Prices are wholesale modal prices; forecasts are estimates, not trading advice.</p>
+      <p class="muted small">The console application is the primary interface. This page is a read-only view generated from the same Java engine.</p>
+    </footer>
+  </div>
+
+  <script src="/site.js"></script>
+  <script src="/about.js"></script>
+</body>
+</html>

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Search every crop, market and district series in the Karnataka mandi price dataset.">
+  <title>Explore series — Karnataka Mandi Price Engine</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2334d399'/%3E%3Cpath d='M14 46 L26 30 L36 36 L50 18' stroke='%230b1220' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body data-page="explore">
+  <div class="page">
+    <header class="topbar">
+      <a class="brand" href="/">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22"><path d="M4 25 L12 14 L18 18 L28 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div>
+          <p class="eyebrow">Karnataka · Agmarknet</p>
+          <h1>Mandi Price Engine</h1>
+        </div>
+      </a>
+      <div class="badges">
+        <span id="snapshot-badge" class="badge">Loading…</span>
+        <span class="badge badge-live"><span class="pulse"></span> Read-only demo</span>
+      </div>
+    </header>
+
+    <nav class="sitenav" aria-label="Sections">
+      <a href="/" data-page="overview">Overview</a>
+      <a href="/explore.html" data-page="explore">Explore series</a>
+      <a href="/districts.html" data-page="districts">Districts</a>
+      <a href="/about.html" data-page="about">About the data</a>
+    </nav>
+
+    <div id="error-banner" class="banner banner-error hidden"></div>
+
+    <section class="page-head">
+      <p class="eyebrow">Explorer</p>
+      <h2 class="page-title">Every series in the dataset</h2>
+      <p class="lede">
+        One row is one series: a single source, crop, market, variety, grade and unit.
+        Nothing is pooled across markets or crops, so a series you open is exactly the
+        series the console would analyse.
+      </p>
+    </section>
+
+    <section class="card filters" aria-label="Search and filters">
+      <div class="field grow">
+        <label for="q">Search</label>
+        <input id="q" type="search" placeholder="Crop, market, variety or district" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="district">District</label>
+        <select id="district"><option value="">All districts</option></select>
+      </div>
+      <div class="field">
+        <label for="crop">Commodity</label>
+        <select id="crop"><option value="">All commodities</option></select>
+      </div>
+      <div class="field field-check">
+        <label><input id="ready" type="checkbox"> Forecast-ready only</label>
+        <span class="muted small">Needs enough observed weeks</span>
+      </div>
+    </section>
+
+    <p id="result-count" class="muted small" role="status" aria-live="polite">Loading…</p>
+
+    <section class="card">
+      <div class="table-wrap">
+        <table id="results" class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Crop</th>
+              <th scope="col">Market</th>
+              <th scope="col">District</th>
+              <th scope="col">Variety</th>
+              <th scope="col" class="num">Records</th>
+              <th scope="col" class="num">Weeks</th>
+              <th scope="col">Latest</th>
+              <th scope="col"><span class="visually-hidden">Open</span></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="pager">
+        <button id="prev" type="button" class="btn" disabled>Previous</button>
+        <span id="page-info" class="muted small"></span>
+        <button id="next" type="button" class="btn" disabled>Next</button>
+      </div>
+    </section>
+
+    <footer>
+      <p><strong>AGMARKNET</strong> · official Agmarknet 2.0 API · snapshot <span id="footer-date">—</span>.
+        Prices are wholesale modal prices; forecasts are estimates, not trading advice.</p>
+      <p class="muted small">The console application is the primary interface. This page is a read-only view generated from the same Java engine.</p>
+    </footer>
+  </div>
+
+  <script src="/site.js"></script>
+  <script src="/explore.js"></script>
+</body>
+</html>

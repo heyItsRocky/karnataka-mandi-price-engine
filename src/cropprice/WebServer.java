@@ -44,6 +44,8 @@ public final class WebServer {
         server.createContext("/api/series", this::handleSeries);
         server.createContext("/api/history", this::handleHistory);
         server.createContext("/api/insight", this::handleInsight);
+        server.createContext("/api/districts", exchange -> sendJson(exchange, 200, data.districtsJson()));
+        server.createContext("/api/commodities", exchange -> sendJson(exchange, 200, data.commoditiesJson()));
         server.createContext("/", this::handleStatic);
         server.setExecutor(Executors.newFixedThreadPool(4));
         server.start();
@@ -63,6 +65,18 @@ public final class WebServer {
     }
 
     private void handleSeries(HttpExchange exchange) throws IOException {
+        Map<String, String> query = queryParams(exchange);
+        if (!query.isEmpty()) {
+            sendJson(exchange, 200, data.search(
+                    query.getOrDefault("q", ""),
+                    query.getOrDefault("district", ""),
+                    query.getOrDefault("crop", ""),
+                    Boolean.parseBoolean(query.getOrDefault("ready", "false")),
+                    intParam(query, "limit", 50),
+                    intParam(query, "offset", 0)));
+            return;
+        }
+
         List<Map<String, Object>> options = new ArrayList<>();
         WebData.SeriesInfo fallback = data.info(data.defaultId());
         boolean fallbackIncluded = false;
@@ -232,6 +246,36 @@ public final class WebServer {
             out.add(item);
         }
         return out;
+    }
+
+    private static Map<String, String> queryParams(HttpExchange exchange) throws IOException {
+        Map<String, String> out = new LinkedHashMap<>();
+        String raw = exchange.getRequestURI().getRawQuery();
+        if (raw == null || raw.isBlank()) {
+            return out;
+        }
+        for (String part : raw.split("&")) {
+            int equals = part.indexOf('=');
+            if (equals <= 0) {
+                continue;
+            }
+            String key = URLDecoder.decode(part.substring(0, equals), StandardCharsets.UTF_8);
+            String value = URLDecoder.decode(part.substring(equals + 1), StandardCharsets.UTF_8);
+            out.put(key, value);
+        }
+        return out;
+    }
+
+    private static int intParam(Map<String, String> query, String name, int fallback) {
+        String value = query.get(name);
+        if (value == null || value.isBlank()) {
+            return fallback;
+        }
+        try {
+            return Integer.parseInt(value.trim());
+        } catch (NumberFormatException e) {
+            return fallback;
+        }
     }
 
     private Integer readId(HttpExchange exchange) throws IOException {

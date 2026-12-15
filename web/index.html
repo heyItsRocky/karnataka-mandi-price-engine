@@ -8,10 +8,10 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2334d399'/%3E%3Cpath d='M14 46 L26 30 L36 36 L50 18' stroke='%230b1220' stroke-width='6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/style.css">
 </head>
-<body>
+<body data-page="overview">
   <div class="page">
     <header class="topbar">
-      <div class="brand">
+      <a class="brand" href="/">
         <div class="mark" aria-hidden="true">
           <svg viewBox="0 0 32 32" width="22" height="22"><path d="M4 25 L12 14 L18 18 L28 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
@@ -19,12 +19,19 @@
           <p class="eyebrow">Karnataka · Agmarknet</p>
           <h1>Mandi Price Engine</h1>
         </div>
-      </div>
+      </a>
       <div class="badges">
         <span id="snapshot-badge" class="badge">Loading…</span>
         <span class="badge badge-live"><span class="pulse"></span> Read-only demo</span>
       </div>
     </header>
+
+    <nav class="sitenav" aria-label="Sections">
+      <a href="/" data-page="overview">Overview</a>
+      <a href="/explore.html" data-page="explore">Explore series</a>
+      <a href="/districts.html" data-page="districts">Districts</a>
+      <a href="/about.html" data-page="about">About the data</a>
+    </nav>
 
     <div id="error-banner" class="banner banner-error hidden"></div>
 
@@ -101,6 +108,7 @@
   </div>
 
   <script src="/vendor/chart.umd.min.js"></script>
+  <script src="/site.js"></script>
   <script src="/app.js"></script>
 </body>
 </html>
