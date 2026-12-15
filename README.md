@@ -5,9 +5,13 @@ source-specific CSV files (and, optionally, a read-only SQLite database), shows 
 latest available record and its history, reports source coverage, and produces a
 short-horizon price estimate with per-series validation metrics.
 
-The v1.3 build has no web server and no build tool: plain `javac` and `java`. The
-default input is CSV; the optional SQLite path uses the one bundled JDBC driver in
-`lib/`.
+The console build has no build tool: plain `javac` and `java`. The default input is CSV;
+the optional SQLite path uses the one bundled JDBC driver in `lib/`.
+
+An optional read-only **web demo** (Overview, Explore series, Districts, About the data)
+runs on the same engine and is deployed at
+<https://web-production-cc7b9721.up.railway.app>. See [Web demo and deployment](#web-demo-and-deployment)
+and `DEPLOYMENT.md`.
 
 **Status: complete and verified on real data.** `data/prepared/` holds a real
 data.gov.in (Agmarknet) daily export, and the 257,784-row Karnataka database is kept
@@ -241,6 +245,28 @@ mkdir -p output/demo_runs
 ./run.sh --demo | tee output/demo_runs/demo_$(date +%F).txt
 ```
 
+## Web demo and deployment
+
+The console stays the primary interface. An optional read-only web demo uses the same
+engine (`PriceService`, `MarketInsightService`, `ForecastService`, `MetricsCalculator`)
+and the same JSON writer:
+
+```bash
+./serve.sh --mandi-db agmarknet/karnataka.db --port 8080
+# Web demo ready: http://localhost:8080
+```
+
+Pages: `/` overview, `/explore.html` (search all 3,904 series), `/districts.html`
+(31 districts), `/about.html` (provenance and method). API: `/healthz`, `/api/meta`,
+`/api/series` (list or paged search), `/api/history`, `/api/insight`, `/api/districts`,
+`/api/commodities`. The frontend is plain HTML/CSS/JS with a vendored Chart.js — no
+build step and no CDN.
+
+The image is built by a multi-stage `Dockerfile` (compile → verified 69 MB database
+download → JRE runtime) and deployed on Railway with a `/healthz` probe. Deploys are
+manual: `npx -y @railway/cli@latest redeploy --from-source --yes`. Full details,
+verification steps and rollback: `DEPLOYMENT.md`.
+
 ## Layout
 
 ```text
@@ -264,6 +290,19 @@ src/cropprice/
 tests/
 ├── MarketInsightTest.java  framework-free tests for the insight calculations
 └── run_tests.sh            compiles the app and tests, runs all scenarios
+
+web/
+├── index.html              overview: one series, chart, forecast, dataset card
+├── explore.html            searchable list of all 3,904 series
+├── districts.html          31 districts and the largest commodities
+├── about.html              provenance and forecast method
+├── site.js                 shared fetch/format/escape helpers
+└── vendor/                 Chart.js (vendored, no CDN at runtime)
+
+src/cropprice/WebMain.java  web entry point (reads PORT)
+src/cropprice/WebServer.java HTTP routes and static file handler
+src/cropprice/WebData.java  in-memory series index and aggregations
+src/cropprice/Json.java     minimal JSON writer
 ```
 
 Run the tests with:
@@ -275,6 +314,9 @@ Run the tests with:
 ## Documentation
 
 - `PROJECT_REPORT.md` — verified engineering report and design decisions
+- `DEPLOYMENT.md` — Docker image, Railway deploy, verification, rollback, API surface
+- `VIVA_TECH.md` — frontend/backend/deployment Q&A for the viva
+- `PPT_PROMPT.md` — prompt that generates the slide deck with the verified numbers
 - `PRESENTATION.md` — demo runbook, pre-flight checks and failure plan
 - `PRESENTATION_SCRIPTS.md` — technical and non-technical speaker scripts
 - `agmarknet/README.md` — data pipeline, schema, report views and QA
